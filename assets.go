@@ -3,9 +3,9 @@ package assets
 
 import "embed"
 
-// Files holds data/ and web/.
+// Files holds data/, web/ and skills/.
 //
-//go:embed data web
+//go:embed data web skills
 var Files embed.FS
 
 // Read returns a file. A missing one is an error of the program, because the files are part of it.

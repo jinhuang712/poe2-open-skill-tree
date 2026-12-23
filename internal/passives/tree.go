@@ -30,6 +30,7 @@ type Tree struct {
 	usable     *Set
 	near       [][]ID
 	preferred  *Set
+	attribute  map[ID]int // the place of a chosen attribute
 	walk       walk
 }
 

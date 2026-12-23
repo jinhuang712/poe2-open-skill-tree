@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	assets "github.com/jinhuang712/poe2-open-skill-tree"
 	"github.com/jinhuang712/poe2-open-skill-tree/internal/page"
 	"github.com/jinhuang712/poe2-open-skill-tree/internal/passives"
 	"github.com/jinhuang712/poe2-open-skill-tree/internal/plan"
@@ -55,6 +56,7 @@ func show(o options, args []string) error {
 			}
 		}
 	}
+	fmt.Println("## 属性小天赋：" + s.AttributeCounts())
 	showInner(s)
 	return nil
 }
@@ -152,24 +154,39 @@ func remove(_ options, args []string) error {
 	return change(args[0], func(p *plan.Plan) error { return p.Remove(args[1:]) })
 }
 
+func attribute(o options, args []string) error {
+	after, err := rewrite(args[0], func(p *plan.Plan) error { return p.ChooseAttribute(args[1], args[2:], o.points) })
+	if err != nil {
+		return err
+	}
+	fmt.Println(after.AttributeCounts())
+	return nil
+}
+
+// rewrite changes a plan file and solves it again.
+func rewrite(path string, edit func(*plan.Plan) error) (*plan.Solved, error) {
+	p, err := plan.Load(path)
+	if err != nil {
+		return nil, err
+	}
+	if err := edit(p); err != nil {
+		return nil, err
+	}
+	after, err := solve(p)
+	if err != nil {
+		return nil, err
+	}
+	return after, p.Save(path)
+}
+
 // change changes a plan file, and prints the points before and after.
 func change(path string, edit func(*plan.Plan) error) error {
 	before, err := load(path)
 	if err != nil {
 		return err
 	}
-	p, err := plan.Load(path) // a copy of its own, because the edit changes it
+	after, err := rewrite(path, edit)
 	if err != nil {
-		return err
-	}
-	if err := edit(p); err != nil {
-		return err
-	}
-	after, err := solve(p)
-	if err != nil {
-		return err
-	}
-	if err := p.Save(path); err != nil {
 		return err
 	}
 	for k, part := range after.Parts {
@@ -248,6 +265,11 @@ func write(path, text string) error {
 	}
 	fmt.Printf("%s：%.1f MB\n", path, megabytes(len(text)))
 	return nil
+}
+
+func printSkill(options, []string) error {
+	_, err := os.Stdout.Write(assets.Read("skills/poe2-tree/SKILL.md"))
+	return err
 }
 
 func megabytes(bytes int) float64 { return float64(bytes) / 1e6 }

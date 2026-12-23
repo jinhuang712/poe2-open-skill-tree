@@ -27,6 +27,10 @@ const usage = `poe2-tree：《流放之路：降临》（流放之路2 国服）
       --stage <阶段>                         加到哪个阶段，默认是最后一个
       --group <标题>                         在加点顺序里归到哪个标题下面
   poe2-tree remove <文件> <天赋>…            取消天赋，同时取消只为它点的小天赋
+  poe2-tree attribute <文件> <力量|敏捷|智慧> [编号]…
+                                             给“+5 任意属性”的小天赋选属性，不写编号就是还没选的全部；可以不选
+      --points <点数>                        只选最前面的几点
+                                             属性写“任意”就是取消选择
   poe2-tree import <网页> <文件>             把导出的网页还原成加点文件
   poe2-tree read <截图> --anchor <天赋=x,y>…  从截图认出点了哪些天赋，详见 poe2-tree read --help
 
@@ -39,6 +43,9 @@ const usage = `poe2-tree：《流放之路：降临》（流放之路2 国服）
   poe2-tree html <文件> [网页]               导出成网页
   poe2-tree planner [网页]                   生成离线版的天赋模拟器
   poe2-tree site <文件夹> <网址>             把天赋模拟器生成为网站
+
+给 AI 工具
+  poe2-tree skill                            输出安装和使用说明，存成 SKILL.md 就是一个 skill
 
 天赋可以写中文名、英文名或者编号，编号要加引号，例如 '#31288'。`
 
@@ -53,7 +60,7 @@ type command struct {
 type options struct {
 	class, title, levels, stage, group, beside, compare string
 	all, totals, json                                   bool
-	within                                              int
+	within, points                                      int
 	anchors, expected                                   list
 }
 
@@ -76,8 +83,9 @@ var commands = map[string]command{
 		f.StringVar(&o.stage, "stage", "", "")
 		f.StringVar(&o.group, "group", "", "")
 	}, add},
-	"remove": {2, many, nil, remove},
-	"import": {2, 2, nil, importPage},
+	"remove":    {2, many, nil, remove},
+	"attribute": {2, many, func(f *flag.FlagSet, o *options) { f.IntVar(&o.points, "points", 0, "") }, attribute},
+	"import":    {2, 2, nil, importPage},
 	"read": {1, 1, func(f *flag.FlagSet, o *options) {
 		classFlag(f, o)
 		f.Var(&o.anchors, "anchor", "")
@@ -93,6 +101,7 @@ var commands = map[string]command{
 	"html":    {1, 2, nil, writePage},
 	"planner": {0, 1, nil, writePlanner},
 	"site":    {2, 2, nil, writeSite},
+	"skill":   {0, 0, nil, printSkill},
 }
 
 func classFlag(f *flag.FlagSet, o *options) { f.StringVar(&o.class, "class", "", "") }

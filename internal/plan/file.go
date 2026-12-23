@@ -1,4 +1,4 @@
-// Package plan makes plan files, changes them, and solves them. AGENTS.md describes the fields of a plan.
+// Package plan makes plan files, changes them, and solves them. skills/poe2-tree/SKILL.md describes the fields of a plan.
 package plan
 
 import (
@@ -22,15 +22,16 @@ const (
 
 // Plan is a plan file.
 type Plan struct {
-	Title      string         `json:"title,omitempty"`
-	Class      string         `json:"class"`
-	Prefer     string         `json:"prefer,omitempty"`
-	Avoid      string         `json:"avoid,omitempty"`
-	Highlight  []string       `json:"highlight,omitempty"`
-	Ordered    *bool          `json:"ordered,omitempty"`
-	Ascendancy *Inner         `json:"ascendancy,omitempty"`
-	Stages     []Stage        `json:"stages"`
-	Extra      jsontext.Value `json:",embed"` // fields that this version does not know stay in the file
+	Title      string              `json:"title,omitempty"`
+	Class      string              `json:"class"`
+	Prefer     string              `json:"prefer,omitempty"`
+	Avoid      string              `json:"avoid,omitempty"`
+	Highlight  []string            `json:"highlight,omitempty"`
+	Ordered    *bool               `json:"ordered,omitempty"`
+	Ascendancy *Inner              `json:"ascendancy,omitempty"`
+	Attributes map[string][]string `json:"attributes,omitempty"` // tags of passives by the attribute that they give
+	Stages     []Stage             `json:"stages"`
+	Extra      jsontext.Value      `json:",embed"` // fields that this version does not know stay in the file
 }
 
 // Inner is what a plan takes of an ascendancy.
@@ -208,7 +209,7 @@ func (p *Plan) Solve() (*Solved, error) {
 		}
 		s.Parts, taken = append(s.Parts, part), part.Taken
 	}
-	return s, nil
+	return s, s.chooseAttributes() // after the routes, which do not depend on it
 }
 
 func (p *Plan) tree() (*passives.Tree, error) {

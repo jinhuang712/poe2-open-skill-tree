@@ -62,8 +62,8 @@ func (l *library) addInner(out *innerPart, a *passives.Ascendancy, i passives.ID
 	}
 	out.Nodes = append(out.Nodes, l.row(i, kind, n, a.Label(i), middle))
 	options := a.Options(i)
-	for _, o := range options {
-		out.Choices[key(i)] = append(out.Choices[key(i)], choice{o.Label, passives.Effects(o.Stats), addText(&l.icons, o.Icon)})
+	if len(options) > 0 {
+		out.Choices[key(i)] = l.choices(options)
 	}
 	if n.Unlock != nil {
 		out.Needs[key(i)] = n.Unlock.Nodes
@@ -138,7 +138,8 @@ func Library() Entries {
 
 func (l *library) shared() Entries {
 	return Entries{{"kinds", kinds}, {"glows", l.Glows}, {"names", l.names.values}, {"effects", l.effects.values},
-		{"icons", l.icons.values}, {"frames", l.frames.values}, {"patterns", l.patterns.values}}
+		{"icons", l.icons.values}, {"frames", l.frames.values}, {"patterns", l.patterns.values},
+		{"attribute", l.Offer}}
 }
 
 // Character returns the tree of one character, by the English names. web/chooser.js joins the parts in the same way.

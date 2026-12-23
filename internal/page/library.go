@@ -124,6 +124,12 @@ type choice struct {
 	Icon  int      `json:"icon"`
 }
 
+// attributePart tells what the passives with one entry of the effects can give instead.
+type attributePart struct {
+	Effects int      `json:"effects"`
+	Choices []choice `json:"choices"`
+}
+
 type gift struct {
 	Bonus int `json:"bonus,omitzero"`
 	Start int `json:"start,omitzero"`
@@ -141,6 +147,7 @@ type library struct {
 	Glows   [][3]int
 	Classes map[string]classPart
 	Inner   map[string]innerPart
+	Offer   attributePart
 }
 
 var whole = sync.OnceValue(func() *library {
@@ -167,8 +174,17 @@ var whole = sync.OnceValue(func() *library {
 	for k, t := range l.trees {
 		l.Classes[t.Class.Name] = l.owner(t, l.rows[k])
 	}
+	l.Offer = attributePart{l.effects.add(passives.Effects([]string{passives.AnyAttribute})), l.choices(passives.Attributes())}
 	return l
 })
+
+func (l *library) choices(list []passives.Choice) []choice {
+	var out []choice
+	for _, c := range list {
+		out = append(out, choice{c.Label, passives.Effects(c.Stats), addText(&l.icons, c.Icon)})
+	}
+	return out
+}
 
 // addRows writes the main tree of each class, and finds the passives that are the same for all.
 func (l *library) addRows() {

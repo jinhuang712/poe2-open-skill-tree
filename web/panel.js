@@ -1,5 +1,5 @@
 // The panel, the slider, the tip and the pointer.
-import { add, around, byId, choose, clear, current, exported, lossOf, memory, nodes, options, orderLost, plan, redo, remove, set, snapshot, start, tree, undo, way, ascendancyStart } from './tree.js'
+import { add, around, byId, choose, chooseAll, clear, current, exported, lossOf, memory, nodes, options, orderLost, plan, redo, remove, set, snapshot, start, tree, undo, way, ascendancyStart } from './tree.js'
 import { canvas, centred, drawIcon, fit, loadArt, look, nearest, redraw, resize, room, travel, view, zoom, SIZE } from './map.js'
 import { choiceHtml, countHtml, hitsHtml, search, sheetHtml, tallyHtml, tipHtml } from './sheets.js'
 import { $, press, say } from './dom.js'
@@ -65,12 +65,15 @@ function openChoice(n) {
   mode.choosing = n
   $('choice').hidden = !n
   if (n) $('choice').innerHTML = choiceHtml(n)
+  drawIcons()
   showTip()
 }
 
 // ---- drawing the panel
 function drawIcons() {
-  if (look.ready) document.querySelectorAll('canvas[data-icon]').forEach(icon => drawIcon(icon, byId.get(Number(icon.dataset.icon))))
+  if (!look.ready) return
+  document.querySelectorAll('canvas[data-icon]').forEach(icon => drawIcon(icon, byId.get(Number(icon.dataset.icon))))
+  document.querySelectorAll('canvas[data-face]').forEach(icon => drawIcon(icon, { kind: 'small', icon: icon.dataset.face }))
 }
 const stageNow = () => {
   const k = current.stages.findIndex(s => current.count <= s.end)
@@ -140,7 +143,7 @@ function act(n) {
   if (taken && many) return openChoice(n)
   const problem = taken ? remove(n) : add(n)
   if (problem) return say(problem)
-  if (many) openChoice(n)
+  if (many && !n.any) openChoice(n) // an attribute can stay open, so nothing asks for it
   changed()
 }
 function click(n, touch) {
@@ -153,8 +156,8 @@ function click(n, touch) {
 }
 function pick(k) {
   const n = mode.choosing
-  if (k < 0) remove(n)
-  else choose(n, k)
+  if (k === 'back') remove(n)
+  else choose(n, k === 'any' ? null : Number(k))
   openChoice(null)
   changed()
 }
@@ -355,7 +358,13 @@ function editor() {
   press('clear', () => { again(clear); say('已清空，按撤销可以找回') })
   press('save', save)
   press('leave', () => { history.replaceState(null, '', `#${plan.draft}!`); location.reload() })
-  $('choice').addEventListener('click', e => { const button = e.target.closest('[data-pick]'); if (button) pick(Number(button.dataset.pick)) })
+  $('choice').addEventListener('click', e => { const button = e.target.closest('[data-pick]'); if (button) pick(button.dataset.pick) })
+  $('sheet').addEventListener('click', e => {
+    const all = e.target.closest('[data-all]')?.dataset.all
+    if (all === undefined) return
+    chooseAll(all ? Number(all) : null)
+    changed()
+  })
   $('title').addEventListener('change', e => { set({ title: e.target.value.trim() || plan.title }); changed() })
   $('title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur() })
 }

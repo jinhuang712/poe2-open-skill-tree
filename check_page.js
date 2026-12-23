@@ -82,6 +82,7 @@ async function edit(page, wrong) {
     return found
   })
   wrong.push(...problems)
+  await chooseAttributes(page, wrong)
   const shown = () => page.evaluate(() => ['#bar', '.panel'].map(id => getComputedStyle(document.querySelector(id))).map(s => s.display !== 'none' && s.visibility !== 'hidden'))
   await page.click('#order')
   if ((await shown())[0]) wrong.push('the bar stays without an order')
@@ -92,6 +93,37 @@ async function edit(page, wrong) {
   await page.keyboard.press('h')
   await page.waitForTimeout(350)
   if (!(await shown()).every(Boolean)) wrong.push('the panels do not come back')
+}
+
+/** Return where a taken passive with any attribute stands in the window, or null. A new one must not ask for its attribute. This runs in the page. */
+function openAttribute() {
+  const taken = () => attributes(true).at(-1), free = nodes.find(n => n.any && !around(n).has(n) && way(around(n), n)?.length > 0)
+  if (!taken()) act(free)
+  const n = taken(), box = canvas.getBoundingClientRect()
+  if (!n || !$('choice').hidden) return null
+  Object.assign(view, centred(n, .4))
+  redraw()
+  return { x: box.width / 2 + (n.x - view.x) * view.scale, y: box.height / 2 + (n.y - view.y) * view.scale }
+}
+/** Choose an attribute at one passive and at all others, and leave them open again. */
+async function chooseAttributes(page, wrong) {
+  const { past, before } = await page.evaluate(() => ({ past: memory().past, before: JSON.stringify(snapshot()) }))
+  const counts = () => page.evaluate(() => [attributes(true).length, attributes(false).length]), spot = await page.evaluate(openAttribute)
+  if (!spot) return wrong.push('a new point asks for its attribute')
+  const [open, chosenBefore] = await counts(), pick = async k => { await page.mouse.click(spot.x, spot.y); await page.click(`#choice [data-pick="${k}"]`) }
+  await pick(2)
+  await page.mouse.move(spot.x + 90, spot.y + 90)
+  await page.mouse.move(spot.x, spot.y, { steps: 3 })
+  if (await tip(page) !== '智慧') wrong.push(`the tip says ${await tip(page)} after the choice of 智慧`)
+  await pick('any')
+  if (`${await counts()}` !== `${[open, chosenBefore]}`) wrong.push('a choice cannot be left open again')
+  await page.click('[data-tab=totals]')
+  await page.click('[data-all="0"]')
+  if ((await counts())[0] || !(await page.textContent('#sheet')).includes('力量')) wrong.push('the button does not choose an attribute for all points')
+  await page.click('[data-all=""]')
+  if ((await counts())[1]) wrong.push('the button does not open all attributes again')
+  await page.evaluate(least => { while (memory().past > least) undo(); changed() }, past)
+  if (await page.evaluate(() => JSON.stringify(snapshot())) !== before) wrong.push('undo does not restore the attributes')
 }
 
 /** Return a passive that a point of the ascendancy opens. This runs in the page. */
@@ -281,11 +313,13 @@ async function usePlanner(page, wrong) {
   await page.reload()
   await page.waitForSelector('body.ready')
   if (await count() !== points) wrong.push('the points are gone after the page loads again')
+  const chosen = await page.evaluate(() => { chooseAll(1); changed(); return attributes(false).length })
   await page.click('#leave')
   await page.click('[data-ascendancy=Infiltrator]')
   await page.waitForSelector('body.ready')
   await page.reload() // without any change
   await page.waitForSelector('body.ready')
+  if (await page.evaluate(() => attributes(false).length) !== chosen) wrong.push('another ascendancy does not keep the attributes')
   if (await count() !== points || !await page.evaluate(() => tree.ascendancy === '潜行者')) wrong.push('another ascendancy does not keep the points')
   await forgetPlan(page, wrong)
   await hover(page, wrong)

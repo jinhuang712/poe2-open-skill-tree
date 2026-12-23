@@ -10,7 +10,7 @@ const FIRST_LEVEL = 23 // a character has this many points more than its level: 
 export const nodes = tree.nodes.map(([id, x, y, kind, icon, frame, name, effects, glow]) => ({
   id, x, y, kind: tree.kinds[kind], icon: tree.icons[icon], frame: tree.frames[frame], name: tree.names[name],
   lines: tree.effects[effects], glow: tree.patterns[glow], near: new Set(),
-  ascendancy: tree.kinds[kind].startsWith('ascendancy'), free: false, gate: null,
+  ascendancy: tree.kinds[kind].startsWith('ascendancy'), free: false, gate: null, any: effects === tree.attribute.effects,
 }))
 export const byId = new Map(nodes.map(n => [n.id, n]))
 for (const [a, b] of tree.lines) { byId.get(a).near.add(byId.get(b)); byId.get(b).near.add(byId.get(a)) }
@@ -30,10 +30,12 @@ export const current = {
 }
 const past = [], future = []
 
-/** Return the choices that a passive offers. */
-export const options = n => tree.choices[n.id] ?? []
+/** Return the choices that a passive offers. Those of a passive with any attribute can stay open. */
+export const options = n => n.any ? tree.attribute.choices : tree.choices[n.id] ?? []
 /** Return the choice that is made at a passive. */
 export const chosen = n => options(n)[current.choices[n.id]]
+/** Return the name and the effects that a passive has now. A chosen attribute takes the place of any attribute. */
+export const seen = n => n.any ? chosen(n) ?? n : n
 /** Return the points that a list of passives costs. */
 export const spent = list => list.filter(n => !n.free).length
 /** Return what a point of the ascendancy opens. A point with choices has one entry for each, and opens nothing before one is made. */
@@ -143,7 +145,7 @@ function tidy(s) {
   const left = value => s.points.slice(0, value).filter(p => kept.has(p.n)).length
   return playable({
     ...s, points: s.points.filter(p => kept.has(p.n)), stages: s.stages.map(x => endingAt(x, left(x.end))), count: left(s.count),
-    choices: Object.fromEntries(Object.entries(s.choices).filter(([id]) => has(ascendancy, Number(id)))),
+    choices: Object.fromEntries(Object.entries(s.choices).filter(([id]) => has(ascendancy, Number(id)) || kept.has(byId.get(Number(id))))),
   })
 }
 if (plan.draft) Object.assign(current, tidy(current)) // the ascendancy may have changed, and with it the passives that can be reached
@@ -199,8 +201,18 @@ function addPoint(n) {
   })
 }
 
+/** Return choices with another one at some passives, or without one for null. */
+function chosenAt(list, k) {
+  const { ...choices } = current.choices
+  for (const n of list) if (k === null) delete choices[n.id]; else choices[n.id] = k
+  return choices
+}
 /** Make a choice at a passive, and give back the points that need another choice. */
-export function choose(n, k) { change(tidy({ ...current, choices: { ...current.choices, [n.id]: k } })) }
+export function choose(n, k) { change(tidy({ ...current, choices: chosenAt([n], k) })) }
+/** Return the taken passives with any attribute, up to the slider: those that are still open, or those with a choice. */
+export const attributes = open => current.points.slice(0, current.count).map(p => p.n).filter(n => n.any && open === !chosen(n))
+/** Choose an attribute for all of these that are still open, or give all of these choices back for null. */
+export function chooseAll(k) { change({ ...current, choices: chosenAt(attributes(k !== null), k) }) }
 
 /** Give every point back. */
 export function clear() {

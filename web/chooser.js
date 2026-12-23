@@ -10,10 +10,10 @@
 
   function character(name, ascendancy) {
     const own = library.classes[name], inner = library.ascendancies[ascendancy] ?? NONE
-    const { kinds, glows, names, effects, icons, frames, patterns } = library
+    const { kinds, glows, names, effects, icons, frames, patterns, attribute } = library
     const { limit, free, choices, needs, when, either, opens, gates } = inner
     return {
-      kinds, glows, names, effects, icons, frames, patterns, className: own.title, classId: own.id, start: own.start,
+      kinds, glows, names, effects, icons, frames, patterns, attribute, className: own.title, classId: own.id, start: own.start,
       nodes: [...library.nodes, ...own.nodes, ...inner.nodes], lines: [...library.lines, ...inner.lines],
       ascendancy: inner.title, ascendancyId: inner.id, ascendancyStart: inner.start, limit, free, choices, needs, when, either, opens, gates,
     }
@@ -73,7 +73,8 @@
     const draft = Date.now().toString(36), title = titleOf(name, ascendancy)
     const fresh = { title, ordered: true, stages: [{ name: `${LEVEL} 级`, budget: POINTS, end: 0 }], points: [] }
     const own = before?.class === name ? { ...before, title: before.title === titleOf(name, before.ascendancyName) ? title : before.title } : fresh
-    const plan = { ...own, class: name, ascendancyName: ascendancy, ascendancy: [], choices: {}, draft }
+    const choices = Object.fromEntries(own.points.filter(([n]) => n in (own.choices ?? {})).map(([n]) => [n, own.choices[n]])) // the attributes stay
+    const plan = { ...own, class: name, ascendancyName: ascendancy, ascendancy: [], choices, draft }
     if (plan.points.length) keep({ ...saved(), [draft]: { plan, time: Date.now() } })
     history.replaceState(null, '', `#${draft}`)
     open(plan)

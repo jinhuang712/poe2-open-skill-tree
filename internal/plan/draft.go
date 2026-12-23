@@ -79,6 +79,7 @@ func (s *Solved) Draft() (*Draft, error) {
 			}
 		}
 	}
+	d.addAttributes(s)
 	if s.Tree.Ascendancy != nil {
 		d.addInner(s.Tree.Ascendancy)
 	}
@@ -94,6 +95,14 @@ func markOf(i, goal passives.ID, core *passives.Set) int {
 		mark |= Core
 	}
 	return mark
+}
+
+func (d *Draft) addAttributes(s *Solved) {
+	for _, i := range s.attributePoints() {
+		if k, ok := s.Tree.Attribute(i); ok {
+			d.Choices[strconv.Itoa(i.Number())] = k
+		}
+	}
 }
 
 func (d *Draft) addInner(mine *passives.Ascendancy) {
@@ -132,6 +141,9 @@ func (d *Draft) Plan() (*Plan, error) {
 			return nil, err
 		}
 	}
+	if err := d.fillAttributes(p); err != nil {
+		return nil, err
+	}
 	for _, s := range d.Stages {
 		p.Stages = append(p.Stages, Stage{Name: s.Name, Budget: s.Budget})
 	}
@@ -151,10 +163,29 @@ func (d *Draft) fillInner(inner *Inner) error {
 	}
 	for number, k := range d.Choices {
 		i := passives.ByTag(number)
+		if passives.OffersAttribute(i) {
+			continue
+		}
 		if i == passives.None || k < 0 || k >= len(mine.Options(i)) {
 			return fmt.Errorf("网页里的加点已经损坏：#%s 没有第 %d 个选项", number, k+1)
 		}
 		inner.Choices[i.Tag()] = mine.Options(i)[k].Label
+	}
+	return nil
+}
+
+// fillAttributes puts the chosen attributes into the plan, in the order of play.
+func (d *Draft) fillAttributes(p *Plan) error {
+	for _, point := range d.Points {
+		i := passives.ByNumber(point.Number)
+		k, ok := d.Choices[strconv.Itoa(point.Number)]
+		if !ok || !passives.OffersAttribute(i) {
+			continue
+		}
+		if k < 0 || k >= len(passives.Attributes()) {
+			return fmt.Errorf("网页里的加点已经损坏：#%d 没有第 %d 种属性", point.Number, k+1)
+		}
+		p.setAttribute(k, i)
 	}
 	return nil
 }

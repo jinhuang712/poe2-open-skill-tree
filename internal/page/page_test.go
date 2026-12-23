@@ -2,6 +2,7 @@ package page
 
 import (
 	"encoding/json/v2"
+	"errors"
 	"maps"
 	"net/url"
 	"regexp"
@@ -76,6 +77,25 @@ func TestAPlanOfEveryAscendancySurvivesItsPage(t *testing.T) {
 			if !slices.Equal(before.Last().List(), after.Last().List()) || !slices.Equal(before.Tree.Ascendancy.Taken, after.Tree.Ascendancy.Taken) {
 				t.Errorf("%s: the page gives another plan", a.Name)
 			}
+		}
+	}
+}
+
+func TestAttributesSurviveAPage(t *testing.T) {
+	for _, ascendancy := range []string{"", "Infiltrator"} {
+		p, err := plan.New("Shadow", ascendancy, "", []int{90})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := errors.Join(p.Add([]string{"手里剑"}, "", plan.Group), p.ChooseAttribute("智慧", nil, 2), p.ChooseAttribute("敏捷", nil, 1)); err != nil {
+			t.Fatal(err)
+		}
+		back, err := plan.FromPage(pageOf(t, p))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(p.Attributes["智慧"]) != 2 || !maps.EqualFunc(back.Attributes, p.Attributes, slices.Equal) {
+			t.Errorf("%v became %v", p.Attributes, back.Attributes)
 		}
 	}
 }

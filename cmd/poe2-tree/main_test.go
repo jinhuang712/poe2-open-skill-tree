@@ -11,7 +11,7 @@ import (
 func quiet(t *testing.T, args ...string) error {
 	t.Helper()
 	old := os.Stdout
-	nowhere, err := os.Open(os.DevNull)
+	nowhere, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,9 +31,9 @@ func copyFile(t *testing.T, from, to string) {
 	}
 }
 
-func TestEveryCommandOfTheReadmeWorks(t *testing.T) {
-	const least = 12
-	text, err := os.ReadFile("../../README.md")
+func TestEveryCommandOfTheSkillWorks(t *testing.T) {
+	const least = 16
+	text, err := os.ReadFile("../../skills/poe2-tree/SKILL.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,10 @@ func TestEveryCommandOfTheReadmeWorks(t *testing.T) {
 	}
 	for _, m := range found {
 		line, _, _ := strings.Cut(m[1], " #")
-		args := strings.Fields(strings.ReplaceAll(line, "'", ""))
+		args := regexp.MustCompile(`'[^']*'|\S+`).FindAllString(line, -1)
+		for k, word := range args {
+			args[k] = strings.Trim(word, "'")
+		}
 		if args[0] == "compare" {
 			copyFile(t, "泰坦.json", args[1])
 			copyFile(t, "泰坦.json", args[2])
