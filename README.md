@@ -39,7 +39,7 @@
 
 ## 让 AI 帮你点
 
-这个项目还提供了一套命令行工具，用法写在 `AGENTS.md` 里，因此 Claude Code、Codex 这类 AI 工具可以直接操作天赋树。先把项目下载到本地：
+这个项目还提供了一个命令行工具 `poe2-tree`，用法写在 `AGENTS.md` 里，因此 Claude Code、Codex 这类 AI 工具可以直接操作天赋树。先把项目下载到本地：
 
 ```bash
 git clone https://github.com/jinhuang712/poe2-open-skill-tree.git
@@ -56,30 +56,43 @@ AI 会自己查找天赋、计算路线，最后生成一个同样的网页。
 
 ## 命令行用法
 
-你也可以自己在命令行里操作，只需要 Python 3.10 以上的版本，不用安装其他依赖。下面的例子会新建一份泰坦的加点，点上两个核心天赋，再导出成网页：
+`poe2-tree` 只有一个文件，天赋数据和图片都包含在里面，所以不用安装其他依赖，断网也能使用。你可以在[发布页](https://github.com/jinhuang712/poe2-open-skill-tree/releases/latest)下载 macOS、Windows 或 Linux 的版本。如果电脑上装有 Go，也可以用一条命令安装：
 
 ```bash
-python3 poe2.py new 泰坦.json 战士 泰坦 --levels 90
-python3 poe2.py add 泰坦.json 碾碎 回荡冲击
-python3 poe2.py html 泰坦.json 泰坦.html
+go install github.com/jinhuang712/poe2-open-skill-tree/cmd/poe2-tree@latest
+```
+
+下面的例子会新建一份泰坦的加点，点上两个核心天赋，再导出成网页：
+
+```bash
+poe2-tree new 泰坦.json 战士 泰坦 --levels 90
+poe2-tree add 泰坦.json 碾碎 回荡冲击
+poe2-tree html 泰坦.json 泰坦.html
 ```
 
 <details>
 <summary>其他常用命令</summary>
 
 ```bash
-python3 poe2.py classes                              # 列出全部职业和升华
-python3 poe2.py find '晕眩' --class 战士              # 查找天赋，并显示离起点有几点
-python3 poe2.py route 碾碎 回荡冲击 --class 战士       # 计算点到这些天赋最少需要几点
-python3 poe2.py ascendancy 泰坦                      # 查看升华里的天赋
-python3 poe2.py remove 泰坦.json 碾碎                 # 取消一个天赋，同时取消只为它点的小天赋
-python3 poe2.py plan 泰坦.json --totals              # 查看加点顺序和属性合计
-python3 poe2.py compare 旧.json 新.json              # 比较两份加点
-python3 poe2.py import 泰坦.html 加点.json           # 把导出的网页还原成加点文件
-python3 poe2.py planner                             # 重新生成离线版的天赋模拟器
+poe2-tree classes                              # 列出全部职业和升华
+poe2-tree find '晕眩' --class 战士              # 查找天赋，并显示离起点有几点
+poe2-tree route 碾碎 回荡冲击 --class 战士       # 计算点到这些天赋最少需要几点
+poe2-tree ascendancy 泰坦                      # 查看升华里的天赋
+poe2-tree remove 泰坦.json 碾碎                 # 取消一个天赋，同时取消只为它点的小天赋
+poe2-tree plan 泰坦.json --totals              # 查看加点顺序和属性合计
+poe2-tree compare 旧.json 新.json              # 比较两份加点
+poe2-tree import 泰坦.html 加点.json           # 把导出的网页还原成加点文件
+poe2-tree planner                             # 重新生成离线版的天赋模拟器
 ```
 
-小天赋经常重名，所以需要用编号指定，例如 `'#31288'`。编号可以用 `find` 加上 `--all` 查到。运行 `python3 poe2.py --help` 可以看到全部命令。
+小天赋经常重名，所以需要用编号指定，例如 `'#31288'`。编号可以用 `find` 加上 `--all` 查到。运行 `poe2-tree help` 可以看到全部命令。
+
+macOS 会拦截从浏览器下载的程序。第一次运行之前，请在下载的文件夹里执行下面的命令，苹果芯片以外的机型把文件名换成 `poe2-tree-macos-intel`：
+
+```bash
+mv poe2-tree-macos-arm64 poe2-tree
+chmod +x poe2-tree && xattr -c poe2-tree
+```
 
 </details>
 

@@ -252,7 +252,7 @@ function step(from, to) {
 /** Tell what undo and redo can do. */
 export const memory = () => ({ past: past.length, future: future.length })
 
-/** Return the plan in the form that the page and poe2.py read. Without an order, nothing tells a reader which point came first. */
+/** Return the plan in the form that the page and poe2-tree read. Without an order, nothing tells a reader which point came first. */
 export function snapshot({ forReaders = true } = {}) {
   const { title, stages, choices, ascendancy } = current, ordered = current.ordered || !forReaders
   const points = ordered ? current.points : current.points.toSorted((a, b) => a.n.id - b.n.id)

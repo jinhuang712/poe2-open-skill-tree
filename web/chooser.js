@@ -1,8 +1,9 @@
-// Chooses a character, and turns this file into the page of its tree. shapes.py and tree_page.py join the parts in the same way.
+// Chooses a character, and turns this file into the page of its tree. internal/page joins the parts in the same way.
 (() => {
   const STORE = 'poe2-open-skill-tree', LEVEL = 100, POINTS = 123
   const $ = id => document.getElementById(id), read = id => JSON.parse($(id).textContent)
   const library = read('library'), gallery = read('gallery')
+  const HINT = $('hint').textContent, LOST = '网络断开了，天赋树没有加载完。请再选一次。'
   const NONE = { title: '', id: 0, limit: 0, start: null, nodes: [], lines: [], free: [], choices: {}, needs: {}, when: {}, either: [], opens: {}, gates: {} }
   const safe = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
   const pack = value => JSON.stringify(value).replaceAll('<', '\\u003c')
@@ -21,11 +22,32 @@
     const [sheet, places] = gallery.sheets[ascendancy] ?? [null, {}], { images, lines, tree, glow } = gallery
     return { images: { ...images, portrait: gallery.portraits[ascendancy || name], ...sheet && { ascendancy: sheet } }, lines, tree, glow, ascendancy: places }
   }
-  /** Show the page of a plan in place of this one. After document.write, Chrome no longer tells when the pointer leaves an element. */
-  function open(plan) {
-    const parts = {
-      title: safe(plan.title), plan: pack(plan), tree: pack(character(plan.class, plan.ascendancyName)), art: pack(art(plan.class, plan.ascendancyName)),
-    }
+
+  // ---- images: this file holds them all, but a website keeps them in files of their own
+  const held = new Map()
+  const written = body => new Promise(done => { const reader = new FileReader(); reader.addEventListener('load', () => done(reader.result)); reader.readAsDataURL(body) })
+  /** Return an image as text, because a saved page must work alone, or null when the network fails. Another try loads it again. */
+  function load(url) {
+    if (url.startsWith('data:')) return url
+    const lost = () => { held.delete(url); return null }
+    if (!held.has(url)) held.set(url, fetch(url).then(answer => answer.ok ? answer.blob().then(written) : lost()).catch(lost))
+    return held.get(url)
+  }
+  /** Return the art of a character with its images as text, or null when one of them is lost. */
+  async function loaded(own) {
+    let count = 0
+    const all = Object.entries(own.images), tell = () => { $('hint').textContent = `正在加载天赋树（${count}/${all.length}）` }
+    tell()
+    const images = await Promise.all(all.map(async ([, url]) => { const body = await load(url); count += 1; tell(); return body }))
+    return images.includes(null) ? null : { ...own, images: Object.fromEntries(all.map(([key], k) => [key, images[k]])) }
+  }
+  /** Show the page of a plan in place of this one, or return why that failed. After document.write, Chrome no longer tells when the pointer leaves an element. */
+  async function open(plan) {
+    document.body.inert = true
+    const own = await loaded(art(plan.class, plan.ascendancyName))
+    document.body.inert = false
+    if (!own) return $('hint').textContent = LOST
+    const parts = { title: safe(plan.title), plan: pack(plan), tree: pack(character(plan.class, plan.ascendancyName)), art: pack(own) }
     const page = read('frame').replace(/\{\{(\w+)\}\}/g, (_, key) => parts[key])
     const next = new DOMParser().parseFromString(page, 'text/html').documentElement
     document.documentElement.replaceChildren(...[...next.childNodes].map(n => document.adoptNode(n)))
@@ -91,7 +113,6 @@
 
   // ---- doors
   const pathsOf = own => own.ascendancies.map(a => `<button data-ascendancy="${a}"><img class="face" src="${gallery.portraits[a]}" alt="">${library.ascendancies[a].title}</button>`).join('')
-  const HINT = $('hint').textContent
   /** Tell what happens to the plan that the user came from, when the user chooses an ascendancy of a class. */
   function hintOf(name) {
     if (!before?.points.length) return HINT
@@ -124,10 +145,11 @@
     })
     show(document.querySelector(`[data-class="${before?.class ?? Object.keys(library.classes)[0]}"]`))
     list()
+    addEventListener('load', () => Object.values(gallery.images).forEach(load)) // every character needs these, so they load while the user chooses
   }
 
   const [, id, leaving] = location.hash.match(/^#(\w+)(!?)$/) ?? [], last = saved()[id]?.plan
   const before = leaving ? last : null // the user wants another character; otherwise the page was loaded again while a plan was open
-  if (last && !leaving) open(last)
+  if (last && !leaving) open(last).then(lost => { if (lost) { choose(); $('hint').textContent = lost } })
   else choose()
 })()

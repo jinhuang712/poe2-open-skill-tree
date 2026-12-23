@@ -1,10 +1,11 @@
-// Opens pages of tree_page.py without a window, and reports errors, requests and what a user would do with them.
-//   node check_page.js tree.html planner.html … [--shot PREFIX]
+// Opens pages of poe2-tree without a window, and reports errors, requests and what a user would do with them.
+//   node check_page.js tree.html planner.html website-folder … [--shot PREFIX]
 // It needs Google Chrome and the global package @playwright/cli.
 const { execSync, execFileSync } = require('child_process')
 const path = require('path')
 const fs = require('fs')
 const os = require('os')
+const { loseImage, serve } = require('./check_site.js')
 
 const root = execSync('npm root -g').toString().trim()
 const { chromium, webkit, devices, errors } = require(path.join(root, '@playwright/cli/node_modules/playwright'))
@@ -242,15 +243,25 @@ async function usePage(page, wrong) {
   return save(page, wrong)
 }
 
-/** Compare the trees that the planner joins with those of shapes.py. */
+/** Compare the trees that the planner joins with those that the command line writes for every character. */
 async function compare(page, wrong) {
-  const code = 'import json, shapes\nfor c, own in shapes.library()["classes"].items():\n    for a in ("", *own["ascendancies"]):\n        print(json.dumps([c, a, shapes.character(c, a or None)]))'
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'poe2-')), tool = path.join(folder, 'poe2-tree')
+  execFileSync('go', ['build', '-o', tool, './cmd/poe2-tree'], { cwd: __dirname })
+  const run = (...args) => execFileSync(tool, args, { cwd: folder }).toString()
+  const characters = run('classes').trim().split('\n').flatMap(line => {
+    const [name, ...inner] = [...line.matchAll(/（([^）]+)）/g)].map(m => m[1])
+    return ['', ...inner].map(ascendancy => [name, ascendancy])
+  })
   const sorted = (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).toSorted(([a], [b]) => a < b ? -1 : 1)) : v
-  await inTurn(execFileSync('python3', ['-c', code], { cwd: __dirname, maxBuffer: 1e9 }).toString().trim().split('\n'), async line => {
-    const [name, ascendancy, tree] = JSON.parse(line)
+  await inTurn(characters, async ([name, ascendancy]) => {
+    const file = `${name}-${ascendancy}`
+    run('new', `${file}.json`, name, ...ascendancy ? [ascendancy] : [])
+    run('html', `${file}.json`)
+    const tree = JSON.parse(fs.readFileSync(path.join(folder, `${file}.html`), 'utf8').match(/id="tree">(.*?)<\/script>/s)[1])
     const own = await page.evaluate(([c, a]) => JSON.stringify(pageOf(c, a).tree), [name, ascendancy])
     if (JSON.stringify(JSON.parse(own), sorted) !== JSON.stringify(tree, sorted)) wrong.push(`another tree for ${name} ${ascendancy}`)
   })
+  fs.rmSync(folder, { recursive: true })
 }
 
 /** Make a plan in the planner with real clicks, load the page again, and change the ascendancy. */
@@ -295,18 +306,22 @@ async function forgetPlan(page, wrong) {
   await page.waitForSelector('body.ready')
 }
 
+const isSite = file => fs.statSync(file).isDirectory()
+
 async function check(browser, phones, file) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), page = await context.newPage(), wrong = []
+  const site = isSite(file) ? await serve(path.resolve(file)) : null, own = url => site && url.startsWith(site.address)
   page.on('pageerror', e => wrong.push(`error: ${e.message}`))
-  page.on('console', m => m.type() === 'error' && wrong.push(`console: ${m.text()}`))
-  page.on('request', r => /^https?:/.test(r.url()) && wrong.push(`request: ${r.url()}`))
+  page.on('console', m => m.type() === 'error' && !m.text().includes('ERR_FAILED') && wrong.push(`console: ${m.text()}`)) // loseImage() causes that one
+  page.on('request', r => /^https?:/.test(r.url()) && !own(r.url()) && wrong.push(`request: ${r.url()}`))
   page.on('dialog', d => d.accept())
   const ready = async place => {
     await page.goto(place)
     await page.waitForSelector('body.ready, #classes .door', { timeout: 15000 })
   }
   try {
-    await ready(`file://${path.resolve(file)}`)
+    await ready(site?.address ?? `file://${path.resolve(file)}`)
+    if (site) await loseImage(page, wrong)
     if (shot) await page.screenshot({ path: `${shot}-${path.basename(file, '.html')}.png` })
     const copy = await (await page.isVisible('#classes') ? usePlanner : usePage)(page, wrong)
     await reopen(phones, page, copy, ready, wrong)
@@ -315,6 +330,7 @@ async function check(browser, phones, file) {
     wrong.push(error.message.split('\n')[0])
   }
   await context.close()
+  site?.server.close()
   console.log(`${path.basename(file)}: ${wrong.length ? wrong.join('; ') : 'ok'}`)
   return wrong.length
 }
@@ -322,7 +338,7 @@ async function check(browser, phones, file) {
 /** Time the first page that shows a tree, alone, because pages that are open together slow each other. Return 1 when it is slow. */
 async function timeAlone(phones, files) {
   const page = await (await phones.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' })).newPage()
-  const file = files.find(f => !fs.readFileSync(f, 'utf8').includes('id="classes"'))
+  const file = files.find(f => !isSite(f) && !fs.readFileSync(f, 'utf8').includes('id="classes"'))
   if (!file) return 0
   await page.goto(`file://${path.resolve(file)}`)
   await page.waitForSelector('body.ready')

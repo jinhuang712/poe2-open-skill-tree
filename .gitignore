@@ -1,6 +1,8 @@
-__pycache__/
 .DS_Store
-# screenshots of players, for test_read_tree.py
+# screenshots of players, for the tests of internal/shot
 testdata/
-# pages, which poe2.py writes again in a second
+# pages, which poe2-tree writes again in a second
 /*.html
+# the program
+/poe2-tree
+/dist/
