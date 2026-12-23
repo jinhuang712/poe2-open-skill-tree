@@ -43,7 +43,9 @@
 如果你在用 Claude Code、Codex 这类能操作电脑的 AI 工具，可以让它替你配加点。把下面这段话发给它，最后一句换成你自己的要求：
 
 ```text
-请按照 https://github.com/jinhuang712/poe2-open-skill-tree/blob/main/skills/poe2-tree/SKILL.md 的说明，安装流放之路2 国服天赋树的命令行工具 poe2-tree。装好之后，帮我点一套重锤泰坦，60 级先成型，90 级再补防御。
+请按照下面的说明，安装流放之路2 国服天赋树的命令行工具 poe2-tree：
+https://github.com/jinhuang712/poe2-open-skill-tree/blob/main/skills/poe2-tree/SKILL.md
+装好之后，帮我点一套重锤泰坦，60 级先成型，90 级再补防御。
 ```
 
 AI 会自己安装工具、查找天赋、计算路线，最后交给你一个同样的网页。装过一次之后，直接提要求就可以，例如：
