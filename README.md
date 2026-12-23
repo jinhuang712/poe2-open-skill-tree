@@ -1,85 +1,95 @@
-# poe2-open-skill-tree
+<a href="https://huangjin.online/poe2/skill-tree/"><img src="docs/hero.webp" alt="流放之路 2 天赋模拟器：天赋怎么点，一页说清"></a>
 
-流放之路 2 的简体中文天赋树。加点有两种方式，都导出一个 HTML 文件。对方双击文件就能打开，不需要联网。
+<p align="center">
+  <a href="https://huangjin.online/poe2/skill-tree/"><img src="docs/online.png" width="160" alt="在线使用"></a>
+  &nbsp;
+  <a href="https://github.com/jinhuang712/poe2-open-skill-tree/releases/latest/download/poe2-skill-tree-planner.html"><img src="docs/download.png" width="160" alt="下载离线版"></a>
+</p>
 
-An offline passive tree planner for Path of Exile 2, in Simplified Chinese.
+这是一个《流放之路 2》的天赋模拟器，使用游戏原版的图标、连线和职业插画，文字全部是简体中文。点好的天赋可以导出成一个网页文件，发给朋友或者附在攻略里。对方双击打开，就能看到点了哪些天赋，以及先点哪个、后点哪个。
 
-![电脑上的天赋树](docs/computer.webp)
+在线版不需要注册，打开就能用。离线版是一个 14 MB 的网页文件，下载之后断网也能使用。
 
-| 方式 | 适合谁 | 怎么开始 |
-|---|---|---|
-| 天赋模拟器 | 想自己动手点的人 | [下载网页](https://github.com/jinhuang712/poe2-open-skill-tree/releases/latest/download/poe2-skill-tree-planner.html)并双击，选职业和升华，点天赋，再点「导出网页」 |
-| 命令行 | agent，以及要算路线、比较方案的人 | 见下面的用法 |
+![选择战士和泰坦，点亮几个核心天赋，再回放一套完整的加点](docs/demo.webp)
 
-天赋模拟器包含全部职业，大小 14 MB，可以直接发给别人。`python3 poe2.py planner` 也能生成它，文件名是 `天赋模拟器.html`。
+## 主要功能
 
-- 画面使用游戏原版的图标、边框、连线、发光图案和职业插画。
-- 支持全部 10 个职业和 27 个升华，包括升华里的选项、追猎者的第二起点和神谕者的隐藏天赋。
-- 鼠标停在天赋上就显示详情。修改时还会预览路线和要花的点数，退点前会标出一起退掉的天赋。
-- 网页里可以拖动滑块看加点顺序，可以搜索天赋，也可以直接修改天赋并导出新的网页。
-- 关掉「记录加点顺序」后，网页只显示点了哪些天赋，不显示进度条。
-- 按 H 键隐藏或显示界面，只留天赋树。
-- 天赋模拟器把加点保存在浏览器里，刷新后还在。换升华时会保留同一职业已点的天赋。
+<table>
+  <tr>
+    <td width="33%"><img src="docs/way.webp" alt="鼠标停在核心天赋“震荡波”上，路线已经标出，提示需要 5 点"></td>
+    <td width="33%"><img src="docs/order.webp" alt="滑块停在第 58 点，后面还有 60 级和 90 级两个阶段"></td>
+    <td width="33%"><img src="docs/send.webp" alt="同一份加点在电脑和手机上的样子"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>自动补齐路线</b><br>点一下想要的核心天赋，沿途的小天赋会自动点上。点之前把鼠标移上去，可以先看到路线和需要的点数。</td>
+    <td valign="top"><b>回放加点顺序</b><br>拖动底部的滑块，可以从第一点看到最后一点。加点还可以分成几个阶段，例如 60 级点到哪里、90 级点到哪里。</td>
+    <td valign="top"><b>导出网页</b><br>导出的网页在电脑和手机上都能打开。朋友如果想调整，点“修改天赋”就可以在你的基础上继续点。</td>
+  </tr>
+</table>
 
-## 开始使用命令行
+除此之外，还有这些功能：
+
+- 收录全部 10 个职业和 27 个升华。
+- 可以按名字或效果搜索天赋。例如搜索“穿刺”，相关的天赋都会在树上标出来。
+- “属性合计”会汇总已点天赋的全部加成，方便比较不同的方案。
+- 加点自动保存在浏览器里，关闭网页之后再打开，仍然可以接着点。
+- 按 H 键可以隐藏界面，只留下天赋树，适合截图。
+
+## 让 AI 帮你点
+
+这个项目还提供了一套命令行工具，用法写在 `AGENTS.md` 里，因此 Claude Code、Codex 这类 AI 工具可以直接操作天赋树。先把项目下载到本地：
 
 ```bash
 git clone https://github.com/jinhuang712/poe2-open-skill-tree.git
 cd poe2-open-skill-tree
-python3 poe2.py classes
 ```
 
-文字和图像都在 `data/` 里，运行时不需要联网，也不需要安装其他 Python 包。
+然后在这个文件夹里启动 AI 工具，用平常说话的方式提出要求，例如：
 
-## 需要什么
+- 帮我点一套重锤泰坦，60 级先成型，90 级再补防御。
+- 暗影的起点附近，有哪些核心天赋和穿刺有关？
+- 比较一下这两份加点，差别在哪里？
 
-| 用途 | 依赖 |
-|---|---|
-| 加点、导出网页 | Python 3.10 以上 |
-| 从截图认出点了哪些天赋（`read_tree.py`） | [uv](https://docs.astral.sh/uv/) |
-| 画攻略配图 | `rsvg-convert` |
-| 检查网页 | Node、Google Chrome、全局安装的 `@playwright/cli`，以及它的 WebKit |
+AI 会自己查找天赋、计算路线，最后生成一个同样的网页。
 
-## 用法
+## 命令行用法
+
+你也可以自己在命令行里操作，只需要 Python 3.10 以上的版本，不用安装其他依赖。下面的例子会新建一份泰坦的加点，点上两个核心天赋，再导出成网页：
 
 ```bash
-python3 poe2.py find '穿刺|暴击' --class 暗影               # 按名字或效果找天赋，最前面的数字是离起点几点
-python3 poe2.py route 手里剑 坏死切除 --class 暗影           # 点到这些天赋最少要几点
-python3 poe2.py new my.json 暗影 潜行者 --levels 80 90      # 新建加点文件，每个等级一个阶段
-python3 poe2.py add my.json 手里剑 坏死切除 --stage '80 级'   # 加天赋，路上的点自动补齐
-python3 poe2.py add my.json 专家规划 伊泽洛的原型            # 升华和升华的选项也这样加
-python3 poe2.py remove my.json 手里剑                      # 去掉天赋，只为它点的路一起去掉
-python3 poe2.py plan my.json --totals                     # 加点顺序和属性合计
-python3 poe2.py compare old.json new.json                 # 两份加点差在哪里
-python3 poe2.py html my.json 我的天赋树.html                # 导出网页
-python3 poe2.py planner                                   # 生成天赋模拟器
+python3 poe2.py new 泰坦.json 战士 泰坦 --levels 90
+python3 poe2.py add 泰坦.json 碾碎 回荡冲击
+python3 poe2.py html 泰坦.json 泰坦.html
 ```
 
-- 天赋名可以用中文或英文。小天赋重名很多，要用编号，并加引号，例如 `'#31288'`。用 `python3 poe2.py find '穿刺' --class 暗影 --all` 查编号。
-- `python3 poe2.py import 网页.html my.json` 把导出的网页变回加点文件，网页里改过的加点也会保留。
-- `python3 poe2.py --help` 列出全部命令。
-
-## 测试
+<details>
+<summary>其他常用命令</summary>
 
 ```bash
-python3 -m unittest                            # 规则、加点文件和网页内容
-node check_page.js 我的天赋树.html 天赋模拟器.html  # 像用户一样点一遍网页
+python3 poe2.py classes                              # 列出全部职业和升华
+python3 poe2.py find '晕眩' --class 战士              # 查找天赋，并显示离起点有几点
+python3 poe2.py route 碾碎 回荡冲击 --class 战士       # 计算点到这些天赋最少需要几点
+python3 poe2.py ascendancy 泰坦                      # 查看升华里的天赋
+python3 poe2.py remove 泰坦.json 碾碎                 # 取消一个天赋，同时取消只为它点的小天赋
+python3 poe2.py plan 泰坦.json --totals              # 查看加点顺序和属性合计
+python3 poe2.py compare 旧.json 新.json              # 比较两份加点
+python3 poe2.py import 泰坦.html 加点.json           # 把导出的网页还原成加点文件
+python3 poe2.py planner                             # 重新生成离线版的天赋模拟器
 ```
 
-`test_read_tree.py` 需要玩家的截图。仓库里没有截图，所以会跳过这部分测试。
+小天赋经常重名，所以需要用编号指定，例如 `'#31288'`。编号可以用 `find` 加上 `--all` 查到。运行 `python3 poe2.py --help` 可以看到全部命令。
 
-## 限制
+</details>
 
-- 不支持武器专属天赋点，也不支持不相连的加点（例如神谕者的“非连接”效果和部分珠宝）。
-- 15 个需要先点其他天赋才出现的普通天赋不在树上。
-- 属性合计不含升华、装备和珠宝。
-- 手机上保证能看，不保证能修改。用法见下图：点天赋看详情，点 ‹ › 一点一点地跟着加，点下方的标签打开列表。
-- 天赋模拟器不能读取别人的链接或网页。要继续改别人的加点，就打开对方的网页，点「修改天赋」。
-- 部分升华选项只显示技能名，不显示技能效果。
-- “埋藏之刃上限”和“沙盘移动距离”这两个名字由本项目翻译，可能与游戏不同。
+## 目前的限制
 
-<img src="docs/phone.webp" width="260" alt="手机上的天赋树">
+- 手机适合查看加点，修改加点建议使用电脑。
+- 暂不支持武器专属天赋点，也不支持不相连的加点，例如部分珠宝的效果。
+- “属性合计”只计算天赋树本身，不包含升华、装备和珠宝。
+- 有 15 个天赋需要先点其他天赋才会出现，目前没有收录。
+- 部分升华选项只显示技能名，不显示技能的效果。
+- “埋藏之刃上限”和“沙盘移动距离”是暂定的译名，可能与游戏里的文字不同。
 
-## 版权
+## 版权说明
 
-代码使用 [MIT 许可证](LICENSE)。`data/` 里的游戏文字和图像不在其中，它们属于 Grinding Gear Games。本项目与该公司无关。
+这是玩家自制的项目，与 Grinding Gear Games 没有关联。游戏中的文字和图像归 Grinding Gear Games 所有，代码使用 [MIT 许可证](LICENSE)。
