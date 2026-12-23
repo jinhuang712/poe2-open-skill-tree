@@ -1,0 +1,15 @@
+:root { /* the colours come from the frames and the lines of the game */
+  --sky: #040810; --panel: rgb(9 9 10 / .92); --edge: #3b3222; --bronze: #8a6d3b; --gold: #e2c078; --cream: #ece2c6; --ash: #a39a86;
+  --effect: #a3acf7; --jade: #7fd0b2; --blood: #ff7a5c;
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--sky); color: var(--cream); font: 15px/1.6 var(--sans); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+a { color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

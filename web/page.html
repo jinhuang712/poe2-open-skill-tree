@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- Made with poe2-open-skill-tree. The text and the art of the game belong to Grinding Gear Games, which has nothing to do with this page. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="poe2-open-skill-tree">
+<title>{{title}}</title>
+<style>
+{{style}}
+</style>
+</head>
+<body>
+<section class="map" aria-label="天赋树">
+  <canvas id="map" tabindex="0" role="img" aria-label="天赋树，拖动移动，滚轮缩放"></canvas>
+  <p class="veil">正在展开天赋树</p>
+</section>
+<form class="search" id="search" role="search">
+  <input id="query" type="search" placeholder="搜索天赋或效果" aria-label="按名字或效果搜索天赋" autocomplete="off">
+  <output id="hits" for="query"></output>
+  <span class="glass" aria-hidden="true">搜索</span>
+  <div class="results" id="results" hidden></div>
+</form>
+<div class="tools">
+  <button id="closer" title="放大（+）">＋</button>
+  <button id="farther" title="缩小（-）">－</button>
+  <button id="route" title="看全部已点的天赋">路线</button>
+  <button id="whole" title="看整棵树">全图</button>
+  <button id="labels" aria-pressed="false" title="显示已点天赋的名字">名字</button>
+  <button id="hide" title="隐藏界面（H）">隐藏</button>
+</div>
+<button class="reveal" id="reveal" title="显示界面（H）">显示界面</button>
+<section class="bar" id="bar" aria-label="加点进度">
+  <button class="pace" id="back" title="上一点" aria-label="上一点">‹</button>
+  <output id="now" for="slider"></output>
+  <button class="pace" id="ahead" title="下一点" aria-label="下一点">›</button>
+  <div class="rail" id="rail">
+    <input id="slider" type="range" min="0" aria-label="已点的天赋点数">
+    <div class="stops" id="stops"></div>
+  </div>
+  <button class="quiet" id="split" title="把滑块所在的位置定为一个阶段的终点" hidden>在这里分段</button>
+  <form class="stage" id="stage" hidden>
+    <label>名字<input id="stageName" autocomplete="off"></label>
+    <label>等级<input id="stageLevel" type="number" min="1" max="100"></label>
+    <button class="primary">确定</button>
+    <button class="quiet" type="button" id="drop">删除分段</button>
+  </form>
+</section>
+<section class="panel">
+  <header>
+    <h1><input class="title" id="title" aria-label="名称" autocomplete="off" spellcheck="false" readonly></h1>
+    <p class="who"><span id="who"></span><span class="tally" id="tally" hidden></span><button id="leave" hidden>换职业</button></p>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="order" aria-selected="true">加点顺序</button>
+    <button role="tab" data-tab="core" aria-selected="false">核心天赋</button>
+    <button role="tab" data-tab="totals" aria-selected="false">属性合计</button>
+    <button role="tab" data-tab="ascendancy" aria-selected="false" id="ascendancyTab">升华</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <div class="edit">
+    <label class="switch" id="order" title="关掉后只保存点了哪些天赋" hidden><input id="ordered" type="checkbox" role="switch"><span>记录加点顺序</span></label>
+    <div id="saving" hidden>
+      <button class="quiet" id="undo" title="撤销（Ctrl+Z）">撤销</button>
+      <button class="quiet" id="redo" title="重做（Ctrl+Shift+Z）">重做</button>
+      <button class="quiet" id="clear">清空</button>
+    </div>
+    <button class="primary" id="save" hidden>导出网页</button>
+    <button id="edit">修改天赋</button>
+  </div>
+</section>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="tip choice" id="choice" role="dialog" aria-label="选一个效果" hidden></div>
+<p class="toast" id="toast" role="status"></p>
+<script type="application/json" id="plan">{{plan}}</script>
+<script type="application/json" id="tree">{{tree}}</script>
+<script type="application/json" id="art">{{art}}</script>
+<script>
+{{script}}
+</script>
+</body>
+</html>

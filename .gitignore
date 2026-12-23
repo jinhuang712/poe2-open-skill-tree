@@ -1,0 +1,6 @@
+__pycache__/
+.DS_Store
+# screenshots of players, for test_read_tree.py
+testdata/
+# pages, which poe2.py writes again in a second
+/*.html
