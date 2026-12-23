@@ -1,4 +1,4 @@
-<a href="https://huangjin.online/poe2/skill-tree/"><img src="docs/hero.webp" alt="流放之路 2 天赋模拟器：天赋怎么点，一页说清"></a>
+<a href="https://huangjin.online/poe2/skill-tree/"><img src="docs/hero.webp" alt="流放之路：降临 国服天赋模拟器。天赋怎么点，一页说清"></a>
 
 <p align="center">
   <a href="https://huangjin.online/poe2/skill-tree/"><img src="docs/online.png" width="160" alt="在线使用"></a>
@@ -6,7 +6,9 @@
   <a href="https://github.com/jinhuang712/poe2-open-skill-tree/releases/latest/download/poe2-skill-tree-planner.html"><img src="docs/download.png" width="160" alt="下载离线版"></a>
 </p>
 
-这是一个《流放之路 2》的天赋模拟器，使用游戏原版的图标、连线和职业插画，文字全部是简体中文。点好的天赋可以导出成一个网页文件，发给朋友或者附在攻略里。对方双击打开，就能看到点了哪些天赋，以及先点哪个、后点哪个。
+这是一个为《流放之路：降临》（流放之路2 国服）制作的天赋模拟器。天赋的名称和效果取自国服客户端，数值也逐项核对过，图标、连线和职业插画使用游戏原版。因此，模拟器里的天赋树和你在游戏里看到的是同一棵。
+
+点好的天赋可以导出成一个网页文件，发给朋友或者附在攻略里。对方双击打开，就能看到点了哪些天赋，以及先点哪个、后点哪个。
 
 在线版不需要注册，打开就能用。离线版是一个 14 MB 的网页文件，下载之后断网也能使用。
 
@@ -88,7 +90,7 @@ python3 poe2.py planner                             # 重新生成离线版的�
 - “属性合计”只计算天赋树本身，不包含升华、装备和珠宝。
 - 有 15 个天赋需要先点其他天赋才会出现，目前没有收录。
 - 部分升华选项只显示技能名，不显示技能的效果。
-- “埋藏之刃上限”和“沙盘移动距离”是暂定的译名，可能与游戏里的文字不同。
+- 国服客户端里有两个天赋还没有译名，这里暂时叫作“埋藏之刃上限”和“沙盘移动距离”。
 
 ## 版权说明
 
