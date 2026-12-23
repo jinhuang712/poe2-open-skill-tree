@@ -25,7 +25,7 @@ A passive tree for players of 流放之路：降临, the Chinese server (国服)
 | Passives that are lit in a screenshot of a tree | `poe2-tree read shot.webp --class 暗影 --anchor 灵巧之手=179,688 … --expect 'increased Attack Damage=151'` |
 | Errors of a page, and its use like a reader or a planner | `node check_page.js PAGE 天赋模拟器.html FOLDER --shot PREFIX` |
 | Tests. Those of the screenshots need `testdata/` | `go vet ./... && go test ./...` |
-| Everything that a release holds, in `dist/` | `./release.sh` |
+| Everything that a release holds, in `dist/` | `APPLE_TEAM=<team> ./release.sh`, which also signs the macOS programs and sends them to Apple |
 
 - Passive names work in Chinese and in English. Many small passives share one name, so a plan names a small passive by the `#id` that `find --all` and `--beside` print. Patterns match both languages.
 - `read` needs four or more anchors: passives that you recognise in the screenshot, each with its pixel in the original image. Take the `--expect` totals from the screenshot, without the part of the ascendancy, and look at each passive that the output calls doubtful.
@@ -50,6 +50,7 @@ A passive tree for players of 流放之路：降临, the Chinese server (国服)
 | `internal/plan/` | Plan files: making, changing and solving them |
 | `internal/page/` | The pages. `library.go` and `inner.go` hold the passives of all characters with the parts that they share |
 | `internal/shot/` | Reading a screenshot |
+| `release.sh`, `sign_macos.sh` | The files of a release, and the signature and notarization of the macOS programs through the account in Xcode |
 | `web/` | What runs in the browser. `tree.js` holds the points, `map.js` draws, `sheets.js` writes the lists and the tip, `stages.js` and `panel.js` handle the user, and `chooser.js` with `planner.html` starts the planner |
 
 - The files in `data/` come from a build outside this repository. Do not change them by hand, because the next build overwrites the change.

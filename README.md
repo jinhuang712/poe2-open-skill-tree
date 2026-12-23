@@ -87,12 +87,14 @@ poe2-tree planner                             # 重新生成离线版的天赋�
 
 小天赋经常重名，所以需要用编号指定，例如 `'#31288'`。编号可以用 `find` 加上 `--all` 查到。运行 `poe2-tree help` 可以看到全部命令。
 
-macOS 会拦截从浏览器下载的程序。第一次运行之前，请在下载的文件夹里执行下面的命令，苹果芯片以外的机型把文件名换成 `poe2-tree-macos-intel`：
+在 macOS 上，可以用下面的命令下载。英特尔芯片的机型需要把 `arm64` 换成 `intel`：
 
 ```bash
-mv poe2-tree-macos-arm64 poe2-tree
-chmod +x poe2-tree && xattr -c poe2-tree
+curl -L -o poe2-tree https://github.com/jinhuang712/poe2-open-skill-tree/releases/latest/download/poe2-tree-macos-arm64
+chmod +x poe2-tree
 ```
+
+如果是用浏览器下载的，macOS 可能会拦截它，对下载的文件执行一次 `xattr -c` 就能解除。
 
 </details>
 

@@ -8,6 +8,8 @@ build() {
 }
 build darwin arm64 poe2-tree-macos-arm64
 build darwin amd64 poe2-tree-macos-intel
+# Without APPLE_TEAM the macOS programs have no certificate, and macOS blocks them after a download in a browser.
+if [ -n "$APPLE_TEAM" ]; then ./sign_macos.sh; fi
 build windows amd64 poe2-tree-windows.exe
 build linux amd64 poe2-tree-linux
 go run ./cmd/poe2-tree planner dist/poe2-skill-tree-planner.html
